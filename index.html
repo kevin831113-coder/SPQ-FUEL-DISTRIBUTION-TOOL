@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Fuel Distribution</title>
+
+<style>
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    font-family: Arial;
+    padding: 10px;
+  }
+
+  h2 {
+    text-align: center;
+  }
+
+  table {
+    border-collapse: collapse;
+    width: 100%;
+  }
+
+  th, td {
+    border: 1px solid #333;
+    text-align: center;
+    padding: 6px;
+  }
+
+  th {
+    background: #ddd;
+  }
+
+  .input {
+    background: #fff59d;
+    font-size: 16px;
+    padding: 6px;
+    width: 100%;
+    border: none;
+    text-align: center;
+    white-space: nowrap;   /* ✅ 防壓縮 */
+    overflow: visible;
+    min-width: 80px;
+  }
+
+  .locked {
+    background: #eee;
+  }
+
+  .right-panel {
+    text-align: left;
+    padding: 10px;
+    min-width: 180px;
+  }
+
+  .big {
+    font-size: 16px;
+    margin-bottom: 12px;
+  }
+
+  .big span {
+    font-size: 20px;
+    font-weight: bold;
+  }
+</style>
+</head>
+
+<body>
+
+<h2>SPQ FUEL DISTRIBUTION (KG)</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>TANK</th>
+      <th>REMAIN</th>
+      <th>B/F FUEL<br>(加油前)</th>
+      <th>UPLIFT</th>
+      <th>SUM<br>(加油後)</th>
+      <th>ADJUST</th>
+      <th>DEPART</th>
+      <th colspan="2"></th>
+    </tr>
+  </thead>
+
+  <tbody id="tableBody"></tbody>
+</table>
+
+<script>
+const tanks = ["LEFT","CTR","RIGHT","TRIM"];
+
+function createRow(i) {
+  return `
+  <tr>
+    <td>${tanks[i]}</td>
+    <td class="locked"></td>
+
+    <td><input class="input" id="bf${i}" oninput="calc()"></td>
+
+    <td class="locked" id="uplift${i}">0</td>
+
+    <td><input class="input" id="sum${i}" oninput="calc()"></td>
+
+    <td class="locked"></td>
+    <td class="locked"></td>
+
+    ${i===0 ? `
+    <td rowspan="5" class="right-panel">
+      <div class="big">
+        油單油量(L)<br>
+        <input class="input" id="liters" oninput="calc()">
+      </div>
+
+      <div class="big">
+        密度(kg/L)<br>
+        <input class="input" id="density" oninput="calc()">
+      </div>
+
+      <div class="big">
+        BOWSER UPLIFT<br>
+        <span id="bowser">0</span>
+      </div>
+
+      <div class="big">
+        TOTAL UPLIFT<br>
+        <span id="total">0</span>
+      </div>
+
+      <div class="big">
+        DISCREPANCY<br>
+        <span id="diff">0</span>
+      </div>
+    </td>` : ""}
+  </tr>`;
+}
+
+function render() {
+  let html = "";
+
+  for (let i = 0; i < 4; i++) {
+    html += createRow(i);
+  }
+
+  html += `
+  <tr>
+    <td><b>TOTAL</b></td>
+    <td></td>
+    <td id="tbf">0</td>
+    <td id="tuplift">0</td>
+    <td id="tsum">0</td>
+    <td></td>
+    <td></td>
+  </tr>`;
+
+  document.getElementById("tableBody").innerHTML = html;
+}
+
+function calc() {
+  let tbf = 0, tsum = 0, tuplift = 0;
+
+  for (let i = 0; i < 4; i++) {
+    let bf = parseFloat(document.getElementById(`bf${i}`).value) || 0;
+    let sum = parseFloat(document.getElementById(`sum${i}`).value) || 0;
+    let uplift = Math.max(sum - bf, 0);
+
+    document.getElementById(`uplift${i}`).innerText = uplift.toFixed(0);
+
+    tbf += bf;
+    tsum += sum;
+    tuplift += uplift;
+  }
+
+  document.getElementById("tbf").innerText = tbf.toFixed(0);
+  document.getElementById("tsum").innerText = tsum.toFixed(0);
+  document.getElementById("tuplift").innerText = tuplift.toFixed(0);
+
+  let liters = parseFloat(document.getElementById("liters").value) || 0;
+  let density = parseFloat(document.getElementById("density").value) || 0;
+
+  let bowser = liters * density;
+  let diff = tuplift - bowser;
+
+  document.getElementById("bowser").innerText = bowser.toFixed(0);
+  document.getElementById("total").innerText = tuplift.toFixed(0);
+  document.getElementById("diff").innerText = diff.toFixed(0);
+}
+
+render();
+</script>
+
+</body>
+</html>
