@@ -98,11 +98,11 @@ function createRow(i) {
     <td>${tanks[i]}</td>
     <td class="locked"></td>
 
-    <td><input class="input" id="bf${i}" oninput="calc()"></td>
+    <td><input class="input" inputmode="decimal" id="bf${i}" oninput="calc()"></td>
 
     <td class="locked" id="uplift${i}">0</td>
 
-    <td><input class="input" id="sum${i}" oninput="calc()"></td>
+    <td><input class="input" inputmode="decimal" id="sum${i}" oninput="calc()"></td>
 
     <td class="locked"></td>
     <td class="locked"></td>
@@ -111,12 +111,12 @@ function createRow(i) {
     <td rowspan="5" class="right-panel">
       <div class="big">
         油單油量(L)<br>
-        <input class="input" id="liters" oninput="calc()">
+        <input class="input" inputmode="decimal" id="liters" oninput="calc()">
       </div>
 
       <div class="big">
         密度(kg/L)<br>
-        <input class="input" id="density" oninput="calc()">
+        <input class="input" inputmode="decimal" id="density" oninput="calc()">
       </div>
 
       <div class="big">
