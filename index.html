@@ -185,7 +185,7 @@ function calc() {
 
   document.getElementById("bowser").innerText = bowser.toFixed(0);
   document.getElementById("total").innerText = tuplift.toFixed(0);
-  document.getElementById("diff").innerText = diff.toFixed(0);
+  document.getElementById("diff").innerText = Math.abs(diff).toFixed(0);
 }
 
 render();
