@@ -6,18 +6,11 @@
 <title>Fuel Distribution</title>
 
 <style>
-  * {
-    box-sizing: border-box;
-  }
+  * { box-sizing: border-box; }
 
-  body {
-    font-family: Arial;
-    padding: 10px;
-  }
+  body { font-family: Arial; padding: 10px; }
 
-  h2 {
-    text-align: center;
-  }
+  h2 { text-align: center; }
 
   table {
     border-collapse: collapse;
@@ -30,9 +23,7 @@
     padding: 6px;
   }
 
-  th {
-    background: #ddd;
-  }
+  th { background: #ddd; }
 
   .input {
     background: #fff59d;
@@ -41,14 +32,11 @@
     width: 100%;
     border: none;
     text-align: center;
-    white-space: nowrap;   /* ✅ 防壓縮 */
-    overflow: visible;
+    white-space: nowrap;
     min-width: 80px;
   }
 
-  .locked {
-    background: #eee;
-  }
+  .locked { background: #eee; }
 
   .right-panel {
     text-align: left;
@@ -98,11 +86,21 @@ function createRow(i) {
     <td>${tanks[i]}</td>
     <td class="locked"></td>
 
-    <td><input class="input" inputmode="decimal" id="bf${i}" oninput="calc()"></td>
+    <td>
+      <input class="input" inputmode="decimal"
+      id="bf${i}" oninput="calc()"
+      onfocus="if(this.value=='/') this.value=''"
+      onblur="if(this.value=='') this.value='/'">
+    </td>
 
     <td class="locked" id="uplift${i}">0</td>
 
-    <td><input class="input" inputmode="decimal" id="sum${i}" oninput="calc()"></td>
+    <td>
+      <input class="input" inputmode="decimal"
+      id="sum${i}" oninput="calc()"
+      onfocus="if(this.value=='/') this.value=''"
+      onblur="if(this.value=='') this.value='/'">
+    </td>
 
     <td class="locked"></td>
     <td class="locked"></td>
@@ -156,14 +154,31 @@ function render() {
   </tr>`;
 
   document.getElementById("tableBody").innerHTML = html;
+
+  // 👉 初始化 TRIM 顯示 /
+  document.getElementById("bf3").value = "/";
+  document.getElementById("sum3").value = "/";
 }
 
 function calc() {
   let tbf = 0, tsum = 0, tuplift = 0;
 
   for (let i = 0; i < 4; i++) {
-    let bf = parseFloat(document.getElementById(`bf${i}`).value) || 0;
-    let sum = parseFloat(document.getElementById(`sum${i}`).value) || 0;
+    let bfInput = document.getElementById(`bf${i}`);
+    let sumInput = document.getElementById(`sum${i}`);
+
+    let bfVal = bfInput.value;
+    let sumVal = sumInput.value;
+
+    // 👉 TRIM 自動補 /
+    if (i === 3) {
+      if (bfVal === "" || bfVal === "0") bfInput.value = "/";
+      if (sumVal === "" || sumVal === "0") sumInput.value = "/";
+    }
+
+    let bf = bfVal === "/" ? 0 : parseFloat(bfVal) || 0;
+    let sum = sumVal === "/" ? 0 : parseFloat(sumVal) || 0;
+
     let uplift = Math.max(sum - bf, 0);
 
     document.getElementById(`uplift${i}`).innerText = uplift.toFixed(0);
